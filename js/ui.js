@@ -67,13 +67,22 @@ function checkbox(task, ctx) {
   return h('input', { type: 'checkbox', class: 'task-checkbox', checked: task.status === 'done', 'aria-label': `${task.status === 'done' ? 'Reopen' : 'Complete'} ${task.title}`, onChange: event => ctx.toggleTask(task.id, event.currentTarget) });
 }
 
+function importanceButton(task, ctx) {
+  return button(task.important ? '★' : '☆', event => { event?.stopPropagation?.(); ctx.toggleImportant(task.id); }, {
+    class: `importance-button ${task.important ? 'is-important' : ''}`,
+    title: `${task.important ? 'Unstar' : 'Star'} ${task.title}`,
+    'aria-label': `${task.important ? 'Remove important status from' : 'Mark as important'} ${task.title}`,
+    'aria-pressed': String(Boolean(task.important)),
+  });
+}
+
 function Search(state, ctx) {
   const shortcut = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform || '') ? '⌘ K' : 'Ctrl K';
   return h('div', { class: 'search-field' }, input('search', state.ui.query, { class: 'input search', type: 'search', placeholder: 'Search tasks, notes, and tags', 'aria-label': 'Search tasks and notes', title: 'Search (/ or ⌘/Ctrl+K)', 'aria-keyshortcuts': '/ Control+K Meta+K', preserveWhileFocused: true, onInput: event => ctx.search(event.target.value) }), h('kbd', { class: 'search-shortcut', 'aria-hidden': 'true' }, shortcut));
 }
 
 function TaskHeading(state, ctx, task) {
-  return h('div', { class: 'task-name' }, checkbox(task, ctx), h('div', { class: 'task-summary' }, button([task.parentTaskId && h('span', { class: 'subtask-marker', 'aria-hidden': 'true' }, '↳ '), task.title], () => ctx.edit(task.id), { class: `task-title ${task.status === 'done' ? 'is-done' : ''}`, 'data-open-task': '', title: 'Open task.' }), state.ui.view !== 'tag-board' && !task.parentTaskId && TaskTags(state, ctx, task)));
+  return h('div', { class: 'task-name' }, checkbox(task, ctx), h('div', { class: 'task-summary' }, button([task.parentTaskId && h('span', { class: 'subtask-marker', 'aria-hidden': 'true' }, '↳ '), task.title], () => ctx.edit(task.id), { class: `task-title ${task.status === 'done' ? 'is-done' : ''}`, 'data-open-task': '', title: 'Open task.' }), state.ui.view !== 'tag-board' && !task.parentTaskId && TaskTags(state, ctx, task), importanceButton(task, ctx)));
 }
 
 function TaskTable(state, ctx, tasks) {

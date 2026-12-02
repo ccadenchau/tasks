@@ -104,6 +104,12 @@ async function start() {
       try { await ctx.changeStatus(id, status, checkbox?.getBoundingClientRect()); }
       catch (error) { if (checkbox) checkbox.checked = store.getState().data.tasks.find(task => task.id === id)?.status === 'done'; ctx.showError(error); }
     },
+    async toggleImportant(id) {
+      await store.mutate(data => {
+        const task = data.tasks.find(task => task.id === id);
+        if (task) { task.important = !task.important; task.updatedAt = new Date().toISOString(); }
+      });
+    },
     async changeStatus(id, status, anchor) {
       try {
         const item = [...document.querySelectorAll('[data-task-id]')].find(node => node.dataset.taskId === id);

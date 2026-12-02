@@ -11,7 +11,7 @@ export function emptyData() {
 
 export function newTask(title, position = 0) {
   const time = now();
-  return { id: uid(), title: title.trim(), description: '', markdown: '', document: documentFromText(), parentTaskId: null, status: 'open', dueAt: null, tagIds: [], pageIds: [], position, createdAt: time, updatedAt: time, completedAt: null, archivedAt: null };
+  return { id: uid(), title: title.trim(), description: '', markdown: '', document: documentFromText(), parentTaskId: null, status: 'open', important: false, dueAt: null, tagIds: [], pageIds: [], position, createdAt: time, updatedAt: time, completedAt: null, archivedAt: null };
 }
 
 export function validateData(data) {
@@ -80,6 +80,7 @@ export function visibleTasks(data, { query = '', status = 'active', sort = 'manu
     const text = searchText(`${task.title} ${task.description} ${task.markdown || ''} ${task.document ? documentText(task.document) : ''} ${names}`);
     return parts.every(part => (part.tag ? task.tagIds.some(id => searchText(tags.get(id) || '').includes(part.value)) : text.includes(part.value)));
   }).sort((a, b) => {
+    if (Boolean(a.important) !== Boolean(b.important)) return a.important ? -1 : 1;
     if (sort === 'title') return multiplier * a.title.localeCompare(b.title) || a.position - b.position;
     if (sort === 'due' || sort === 'created') {
       const key = sort === 'due' ? 'dueAt' : 'createdAt';
